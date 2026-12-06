@@ -7,11 +7,11 @@ export const colors = {
 
   background: "#F5F2FF",
   surface: "#FFFFFF",
-  border: "#E1D9F7",
+  divider: "#E1D9F7",
 
   text: "#1E1646",
   textSecondary: "#5B5480",
-  textMuted: "#8F89B0",
+  caption: "#7A7399",
   textOnPrimary: "#FFFFFF",
 
   accent: "#EC5BB8",
