@@ -1,14 +1,13 @@
 export const typography = {
-  size: {
-    xs: 11,
-    sm: 13,
-    md: 15,
-    lg: 17,
-    xl: 20,
-    xxl: 26,
-    display: 32,
-  },
+  caption: 12,
+  small: 13,
+  body: 15,
+  bodyLarge: 17,
+  subtitle: 20,
+  title: 26,
+  display: 32,
 
+  // ketebalan font
   weight: {
     regular: "400",
     medium: "500",
