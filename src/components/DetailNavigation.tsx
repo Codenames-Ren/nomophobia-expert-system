@@ -10,16 +10,16 @@ const menus = [
     route: "/",
   },
   {
-    icon: "tv",
-    route: "/(tabs)/anime",
+    icon: "clipboard",
+    route: "/kuesioner",
   },
   {
-    icon: "tag",
-    route: "/(tabs)/genres",
+    icon: "clock",
+    route: "/riwayat",
   },
   {
     icon: "info",
-    route: "/about",
+    route: "/info",
   },
 ] as const;
 
