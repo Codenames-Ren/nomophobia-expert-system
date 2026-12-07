@@ -1,5 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import type { ReactNode } from "react";
 import { Pressable, Text, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { primaryButtonStyles as s } from "@/styles";
@@ -13,6 +14,7 @@ interface PrimaryButtonProps {
     variant?: "primary" | "outline";
     icon?: IconName;
     iconPosition?: "left" | "right";
+    leftAdornment?: ReactNode;
     disabled?: boolean;
     style?: StyleProp<ViewStyle>;
 }
@@ -23,6 +25,7 @@ export default function PrimaryButton({
     variant = "primary",
     icon,
     iconPosition = "right",
+    leftAdornment,
     disabled,
     style,
 }: PrimaryButtonProps) {
@@ -31,6 +34,7 @@ export default function PrimaryButton({
 
     const isi = (
         <>
+            {leftAdornment}
             {icon && iconPosition === "left" && <Feather name={icon} size={19} color={tint} />}
             <Text style={[s.label, outline && s.labelOutline]}>{label}</Text>
             {icon && iconPosition === "right" && <Feather name={icon} size={19} color={tint} />}
