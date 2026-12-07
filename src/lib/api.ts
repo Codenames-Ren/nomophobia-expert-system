@@ -1,6 +1,6 @@
 import { hitungPenilaian } from "./penilaian";
 import { supabase } from "./supabase";
-import type { BobotCf, Dimensi, Item, JawabanInput, Referensi, RuleSugeno } from "./types";
+import type { BobotCf, Dimensi, HasilLengkap, Item, JawabanInput, Referensi, RuleSugeno } from "./types";
 
 export async function fetchReferensi(): Promise<Referensi> {
     const [d, i, b, r] = await Promise.all([
@@ -41,7 +41,6 @@ export async function simpanPengisian(nama: string, jawaban: Record<number, numb
 
     if (e1) throw e1;
     const idResponden = resp.id_responden as number;
-
     const { error: e2 } = await supabase.from("jawaban").insert(input.map(j => ({ ...j, id_responden: idResponden })));
 
     if (e2) throw e2;
@@ -51,4 +50,16 @@ export async function simpanPengisian(nama: string, jawaban: Record<number, numb
     if (e3) throw e3;
 
     return idResponden;
+}
+
+export async function fetchHasil(idResponden?: number): Promise<HasilLengkap | null> {
+    const dasar = supabase.from("hasil").select("*, responden(nama, waktu_isi)");
+
+    const { data, error } =
+        idResponden !== undefined
+            ? await dasar.eq("id_responden", idResponden).maybeSingle()
+            : await dasar.order("waktu_hitung", { ascending: false }).limit(1).maybeSingle();
+
+    if (error) throw error;
+    return (data as unknown as HasilLengkap) ?? null;
 }
