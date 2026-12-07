@@ -1,18 +1,32 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Stack, usePathname } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { useState } from "react";
+import { View } from "react-native";
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import DetailNavigation from "@/components/DetailNavigation";
+import SplashLoader from "@/components/SplashLoader";
+import { colors } from "@/theme";
 
-SplashScreen.preventAutoHideAsync();
+// Layar yang menampilkan navigasi bawah melayang.
+const RUTE_DENGAN_NAV = ["/", "/kuesioner", "/riwayat", "/info", "/hasil"];
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
-  );
+export default function RootLayout() {
+    const pathname = usePathname();
+    const [splash, setSplash] = useState(true);
+    const tampilNav = RUTE_DENGAN_NAV.includes(pathname);
+
+    return (
+        <View style={{ flex: 1, backgroundColor: colors.background }}>
+            <StatusBar style="dark" />
+            <Stack
+                screenOptions={{
+                    headerShown: false,
+                    animation: "fade",
+                    contentStyle: { backgroundColor: colors.background },
+                }}
+            />
+            {tampilNav && <DetailNavigation />}
+            {splash && <SplashLoader onFinish={() => setSplash(false)} />}
+        </View>
+    );
 }
