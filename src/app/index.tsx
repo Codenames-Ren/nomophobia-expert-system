@@ -1,98 +1,130 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Feather, Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import AppLogo from "@/components/AppLogo";
+import HistoryRow from "@/components/HistoryRow";
+import PrimaryButton from "@/components/PrimaryButton";
+import { fetchRiwayat } from "@/lib/api";
+import type { HasilLengkap } from "@/lib/types";
+import { berandaStyles as s } from "@/styles";
+import { colors, spacing } from "@/theme";
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
+const TINGGI_HERO = 410;
+const TINGGI_JUDUL = 96;
+
+export default function Beranda() {
+    const router = useRouter();
+    const insets = useSafeAreaInsets();
+
+    const [terbaru, setTerbaru] = useState<HasilLengkap | null>(null);
+    const [status, setStatus] = useState<"loading" | "ok" | "error">("loading");
+
+    useFocusEffect(
+        useCallback(() => {
+            let aktif = true;
+            fetchRiwayat(1)
+                .then(d => {
+                    if (!aktif) return;
+                    setTerbaru(d[0] ?? null);
+                    setStatus("ok");
+                })
+                .catch(() => aktif && setStatus("error"));
+            return () => {
+                aktif = false;
+            };
+        }, []),
     );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+
+    return (
+        <ScrollView
+            style={{ flex: 1, backgroundColor: colors.background }}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: spacing.navClearance }}
+        >
+            {/* Hero section (gambar)*/}
+            <View style={[s.hero, { height: insets.top + TINGGI_HERO }]}>
+                <LinearGradient
+                    colors={[colors.primarySoft, colors.background]}
+                    style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0 }}
+                />
+
+                <View style={[s.blob, s.blobAtas]} />
+                <View style={[s.blob, s.blobKiri]} />
+                <View style={[s.blob, s.blobKanan]} />
+
+                <View style={[s.gambarWrap, { top: insets.top + TINGGI_JUDUL }]}>
+                    <Image
+                        source={require("@/assets/images/girl.png")}
+                        style={s.gambar}
+                        contentFit="cover"
+                        contentPosition={{ top: 0, left: "78%" }}
+                    />
+                </View>
+
+                <LinearGradient
+                    pointerEvents="none"
+                    colors={["rgba(245, 242, 255, 0)", colors.background]}
+                    style={s.fade}
+                />
+
+                <View style={[s.judulRow, { paddingTop: insets.top + spacing.md }]}>
+                    <AppLogo size={88} />
+                    <View>
+                        <Text style={s.judul}>Nomophobia</Text>
+                        <Text style={s.subjudul}>Self Assessment</Text>
+                    </View>
+                </View>
+            </View>
+
+            {/* Primary Button*/}
+            <View style={s.ctaWrap}>
+                <PrimaryButton
+                    label="Mulai Kuesioner"
+                    icon="chevron-right"
+                    leftAdornment={<Ionicons name="play" size={18} color={colors.textOnPrimary} />}
+                    onPress={() => router.push("/kuesioner")}
+                />
+            </View>
+
+            {/* History pengisian */}
+            <View style={s.section}>
+                <View style={s.sectionHead}>
+                    <View style={s.sectionTitleRow}>
+                        <Feather name="clock" size={18} color={colors.primary} />
+                        <Text style={s.sectionTitle}>Riwayat Pengisian Terbaru</Text>
+                    </View>
+                    <Pressable style={s.lihat} hitSlop={8} onPress={() => router.push("/riwayat" as never)}>
+                        <Text style={s.lihatText}>Lihat Semua</Text>
+                        <Feather name="chevron-right" size={14} color={colors.primary} />
+                    </Pressable>
+                </View>
+
+                {status === "ok" && terbaru ? (
+                    <HistoryRow
+                        data={terbaru}
+                        waktuDulu
+                        onPress={() =>
+                            router.push({
+                                pathname: "/hasil",
+                                params: { id: String(terbaru.id_responden) },
+                            })
+                        }
+                    />
+                ) : (
+                    <Text style={s.info}>
+                        {status === "loading"
+                            ? "Memuat riwayat…"
+                            : status === "error"
+                              ? "Riwayat belum bisa dimuat. Periksa koneksi internet Anda."
+                              : "Belum ada pengisian. Tekan Mulai Kuesioner untuk memulai."}
+                    </Text>
+                )}
+            </View>
+        </ScrollView>
+    );
 }
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
-});
