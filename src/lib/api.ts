@@ -63,3 +63,14 @@ export async function fetchHasil(idResponden?: number): Promise<HasilLengkap | n
     if (error) throw error;
     return (data as unknown as HasilLengkap) ?? null;
 }
+
+export async function fetchRiwayat(limit?: number): Promise<HasilLengkap[]> {
+    let q = supabase.from("hasil").select("*, responden(nama, waktu_isi)").order("waktu_hitung", { ascending: false });
+
+    if (limit) q = q.limit(limit);
+
+    const { data, error } = await q;
+    if (error) throw error;
+
+    return data as unknown as HasilLengkap[];
+}
