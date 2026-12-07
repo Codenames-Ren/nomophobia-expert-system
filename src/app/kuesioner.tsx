@@ -88,11 +88,12 @@ export default function Kuesioner() {
         setErrSimpan(null);
         try {
             const id = await simpanPengisian(nama, jawaban);
+            // reset supaya pengisian berikutnya mulai bersih
             setNama("");
             setJawaban({});
             setStep(LANGKAH_NAMA);
             setMenyimpan(false);
-            router.replace({ pathname: "/hasil", params: { id } } as never);
+            router.replace({ pathname: "/hasil", params: { id: String(id) } });
         } catch (e: any) {
             setMenyimpan(false);
             setErrSimpan(e?.message ?? "Gagal menyimpan. Coba lagi.");
