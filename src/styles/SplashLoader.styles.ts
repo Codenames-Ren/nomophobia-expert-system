@@ -10,7 +10,7 @@ export const splashStyles = StyleSheet.create({
         gap: spacing.xl,
         zIndex: 100,
     },
-    gambar: { width: 190, height: 190 },
+    gambar: { width: 280, height: 280 },
     dots: { flexDirection: "row", gap: spacing.md },
     dot: {
         width: 12,
