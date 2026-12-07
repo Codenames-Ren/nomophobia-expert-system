@@ -1,17 +1,22 @@
+import { Feather } from "@expo/vector-icons";
+import { Pressable, Text, View } from "react-native";
+
 import { formatWaktu } from "@/lib/format";
 import type { HasilLengkap } from "@/lib/types";
 import { historyRowStyles as s } from "@/styles";
 import { colors } from "@/theme";
-import { Feather } from "@expo/vector-icons";
-import { Pressable, Text, View } from "react-native";
 
 interface HistoryRowProps {
     data: HasilLengkap;
     onPress?: () => void;
     ringkas?: boolean;
+    waktuDulu?: boolean;
 }
 
-export default function HistoryRow({ data, onPress, ringkas = false }: HistoryRowProps) {
+export default function HistoryRow({ data, onPress, ringkas = false, waktuDulu = false }: HistoryRowProps) {
+    const nama = data.responden.nama ?? "Tanpa nama";
+    const waktu = formatWaktu(data.responden.waktu_isi);
+
     const konten = (
         <>
             <View style={s.iconBox}>
@@ -19,8 +24,8 @@ export default function HistoryRow({ data, onPress, ringkas = false }: HistoryRo
             </View>
 
             <View style={s.body}>
-                <Text style={s.nama}>{data.responden.nama ?? "Tanpa nama"}</Text>
-                <Text style={s.waktu}>{formatWaktu(data.responden.waktu_isi)}</Text>
+                <Text style={s.nama}>{waktuDulu ? waktu : nama}</Text>
+                <Text style={s.waktu}>{waktuDulu ? nama : waktu}</Text>
 
                 {ringkas && (
                     <View style={s.badges}>
