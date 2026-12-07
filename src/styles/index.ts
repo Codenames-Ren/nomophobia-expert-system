@@ -1,3 +1,13 @@
+export * from "./Beranda.styles";
 export * from "./CatLoader.styles";
 export * from "./DetailNavigation.style";
-
+export * from "./DimensionBar.styles";
+export * from "./Hasil.styles";
+export * from "./HistoryRow.styles";
+export * from "./Kuesioner.styles";
+export * from "./PrimaryButton.styles";
+export * from "./QuestionCard.styles";
+export * from "./ResultCard.styles";
+export * from "./Screen.styles";
+export * from "./ScreenHeader.styles";
+export * from "./SplashLoader.styles";
