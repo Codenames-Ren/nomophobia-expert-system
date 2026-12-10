@@ -1,18 +1,18 @@
 {
     "expo": {
-        "name": "nomophobia-expert-system",
-        "slug": "nomophobia-expert-system",
+        "name": "nomophobia-self-assessment",
+        "slug": "nomophobia-self-assessment",
         "version": "1.0.0",
         "orientation": "portrait",
         "icon": "./assets/images/icon.png",
-        "scheme": "nomophobiaexpertsystem",
+        "scheme": "nomophobiaselfassessment",
         "userInterfaceStyle": "automatic",
         "ios": {
             "icon": "./assets/images/icon.png"
         },
         "android": {
             "adaptiveIcon": {
-                "backgroundColor": "#E6F4FE",
+                "backgroundColor": "#6B43D6",
                 "foregroundImage": "./assets/images/icon.png",
                 "backgroundImage": "./assets/images/icon.png",
                 "monochromeImage": "./assets/images/icon.png"
