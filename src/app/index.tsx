@@ -21,16 +21,16 @@ export default function Beranda() {
     const router = useRouter();
     const insets = useSafeAreaInsets();
 
-    const [terbaru, setTerbaru] = useState<HasilLengkap | null>(null);
+    const [terbaru, setTerbaru] = useState<HasilLengkap[]>([]);
     const [status, setStatus] = useState<"loading" | "ok" | "error">("loading");
 
     useFocusEffect(
         useCallback(() => {
             let aktif = true;
-            fetchRiwayat(1)
+            fetchRiwayat(3)
                 .then(d => {
                     if (!aktif) return;
-                    setTerbaru(d[0] ?? null);
+                    setTerbaru(d);
                     setStatus("ok");
                 })
                 .catch(() => aktif && setStatus("error"));
@@ -98,23 +98,28 @@ export default function Beranda() {
                         <Feather name="clock" size={18} color={colors.primary} />
                         <Text style={s.sectionTitle}>Riwayat Pengisian Terbaru</Text>
                     </View>
-                    <Pressable style={s.lihat} hitSlop={8} onPress={() => router.push("/riwayat" as never)}>
+                    <Pressable style={s.lihat} hitSlop={8} onPress={() => router.push("/riwayat")}>
                         <Text style={s.lihatText}>Lihat Semua</Text>
                         <Feather name="chevron-right" size={14} color={colors.primary} />
                     </Pressable>
                 </View>
 
-                {status === "ok" && terbaru ? (
-                    <HistoryRow
-                        data={terbaru}
-                        waktuDulu
-                        onPress={() =>
-                            router.push({
-                                pathname: "/hasil",
-                                params: { id: String(terbaru.id_responden) },
-                            })
-                        }
-                    />
+                {status === "ok" && terbaru.length > 0 ? (
+                    <View style={s.daftar}>
+                        {terbaru.map(h => (
+                            <HistoryRow
+                                key={h.id_hasil}
+                                data={h}
+                                waktuDulu
+                                onPress={() =>
+                                    router.push({
+                                        pathname: "/hasil",
+                                        params: { id: String(h.id_responden) },
+                                    })
+                                }
+                            />
+                        ))}
+                    </View>
                 ) : (
                     <Text style={s.info}>
                         {status === "loading"
