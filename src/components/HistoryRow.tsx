@@ -30,10 +30,10 @@ export default function HistoryRow({ data, onPress, ringkas = false, waktuDulu =
                 {ringkas && (
                     <View style={s.badges}>
                         <View style={s.badge}>
-                            <Text style={s.badgeText}>CF {Number(data.persen_keyakinan).toFixed(2)}%</Text>
+                            <Text style={s.badgeText}>Keyakinan {Number(data.persen_keyakinan).toFixed(2)}%</Text>
                         </View>
                         <View style={s.badge}>
-                            <Text style={s.badgeText}>Sugeno {data.level_sugeno}</Text>
+                            <Text style={s.badgeText}>Tingkat {data.level_sugeno}</Text>
                         </View>
                     </View>
                 )}
