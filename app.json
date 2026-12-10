@@ -1,42 +1,54 @@
 {
-    "expo": {
-        "name": "nomophobia-self-assessment",
-        "slug": "nomophobia-self-assessment",
-        "version": "1.0.0",
-        "orientation": "portrait",
-        "icon": "./assets/images/icon.png",
-        "scheme": "nomophobiaselfassessment",
-        "userInterfaceStyle": "automatic",
-        "ios": {
-            "icon": "./assets/images/icon.png"
-        },
-        "android": {
-            "adaptiveIcon": {
-                "backgroundColor": "#6B43D6",
-                "foregroundImage": "./assets/images/icon.png",
-                "backgroundImage": "./assets/images/icon.png",
-                "monochromeImage": "./assets/images/icon.png"
-            },
-            "predictiveBackGestureEnabled": false
-        },
-        "web": {
-            "output": "server",
-            "favicon": "./assets/images/icon.png"
-        },
-        "plugins": [
-            "expo-router",
-            [
-                "expo-splash-screen",
-                {
-                    "backgroundColor": "#208AEF",
-                    "image": "./assets/images/splash-icon.png",
-                    "imageWidth": 76
-                }
-            ]
-        ],
-        "experiments": {
-            "typedRoutes": true,
-            "reactCompiler": true
+  "expo": {
+    "name": "Nomophobia Self Assessment",
+    "slug": "NomoSeas",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "nomophobiaselfassessment",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "icon": "./assets/images/icon.png"
+    },
+    "android": {
+      "package": "com.renkyrielight.nomophobiaselfassessment",
+      "versionCode": 0,
+      "adaptiveIcon": {
+        "backgroundColor": "#6B43D6",
+        "foregroundImage": "./assets/images/icon.png",
+        "backgroundImage": "./assets/images/icon.png",
+        "monochromeImage": "./assets/images/icon.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "server",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#6B43D6",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
         }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "af15fbbc-5149-4ec2-8937-72c17f1db723"
+      }
     }
+  }
 }
