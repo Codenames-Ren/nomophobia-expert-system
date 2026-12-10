@@ -3,6 +3,7 @@ import PrimaryButton from "@/components/PrimaryButton";
 import QuestionCard from "@/components/QuestionCard";
 import Screen from "@/components/Screen";
 import ScreenHeader from "@/components/ScreenHeader";
+import { useBackToHome } from "@/hooks/useBackToHome";
 import { fetchReferensi, simpanPengisian } from "@/lib/api";
 import type { Item } from "@/lib/types";
 import { kuesionerStyles as s } from "@/styles";
@@ -15,6 +16,7 @@ import { KeyboardAvoidingView, Platform, Text, TextInput, View } from "react-nat
 const LANGKAH_NAMA = -1;
 
 export default function Kuesioner() {
+    useBackToHome();
     const router = useRouter();
 
     const [items, setItems] = useState<Item[] | null>(null);

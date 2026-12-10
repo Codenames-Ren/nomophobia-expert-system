@@ -1,15 +1,15 @@
-import { Ionicons } from "@expo/vector-icons";
-import Constants from "expo-constants";
-import { Image } from "expo-image";
-import { Text, useWindowDimensions, View } from "react-native";
-
 import InfoCard from "@/components/InfoCard";
 import Screen from "@/components/Screen";
 import ScreenHeader from "@/components/ScreenHeader";
 import { REFERENSI } from "@/constants/referensi";
+import { useBackToHome } from "@/hooks/useBackToHome";
 import { formatKategori, KATEGORI_NMPQ } from "@/lib/nmpq";
 import { infoCardStyles as c, infoStyles as s } from "@/styles";
 import { colors, spacing } from "@/theme";
+import { Ionicons } from "@expo/vector-icons";
+import Constants from "expo-constants";
+import { Image } from "expo-image";
+import { Text, useWindowDimensions, View } from "react-native";
 
 const RASIO_GAMBAR = 1400 / 1140;
 const POTONG_ATAS = 0.235;
@@ -17,6 +17,7 @@ const TINGGI_TAMPIL = 0.55;
 const VERSI = Constants.expoConfig?.version ?? "1.0,0";
 
 export default function Info() {
+    useBackToHome();
     const { width } = useWindowDimensions();
     const lebar = width - spacing.lg * 2;
     const tinggiGambar = lebar * RASIO_GAMBAR;

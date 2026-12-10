@@ -1,8 +1,3 @@
-import { Feather } from "@expo/vector-icons";
-import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
-import { Pressable, Text, View } from "react-native";
-
 import CatLoader from "@/components/CatLoader";
 import FilterDropdown from "@/components/FilterDropdown";
 import HistoryRow from "@/components/HistoryRow";
@@ -10,11 +5,16 @@ import Pagination from "@/components/Pagination";
 import Screen from "@/components/Screen";
 import ScreenHeader from "@/components/ScreenHeader";
 import SearchBar from "@/components/SearchBar";
+import { useBackToHome } from "@/hooks/useBackToHome";
 import { fetchRiwayat } from "@/lib/api";
 import { formatWaktu } from "@/lib/format";
 import type { HasilLengkap } from "@/lib/types";
 import { riwayatStyles as s } from "@/styles";
 import { colors } from "@/theme";
+import { Feather } from "@expo/vector-icons";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
+import { Pressable, Text, View } from "react-native";
 
 const PER_HALAMAN = 10;
 const SEMUA_TANGGAL = "Semua tanggal";
@@ -79,6 +79,7 @@ function hitungTampilan(data: HasilLengkap[], filter: Filter, page: number) {
 }
 
 export default function Riwayat() {
+    useBackToHome();
     const router = useRouter();
     const [data, setData] = useState<HasilLengkap[] | null>(null);
     const [error, setError] = useState<string | null>(null);

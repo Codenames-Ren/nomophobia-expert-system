@@ -1,3 +1,11 @@
+import AppLogo from "@/components/AppLogo";
+import HistoryRow from "@/components/HistoryRow";
+import PrimaryButton from "@/components/PrimaryButton";
+import { useDoubleBackExit } from "@/hooks/useDoubleBackExit";
+import { fetchRiwayat } from "@/lib/api";
+import type { HasilLengkap } from "@/lib/types";
+import { berandaStyles as s } from "@/styles";
+import { colors, spacing } from "@/theme";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -6,18 +14,11 @@ import { useCallback, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import AppLogo from "@/components/AppLogo";
-import HistoryRow from "@/components/HistoryRow";
-import PrimaryButton from "@/components/PrimaryButton";
-import { fetchRiwayat } from "@/lib/api";
-import type { HasilLengkap } from "@/lib/types";
-import { berandaStyles as s } from "@/styles";
-import { colors, spacing } from "@/theme";
-
 const TINGGI_HERO = 410;
 const TINGGI_JUDUL = 96;
 
 export default function Beranda() {
+    useDoubleBackExit();
     const router = useRouter();
     const insets = useSafeAreaInsets();
 
