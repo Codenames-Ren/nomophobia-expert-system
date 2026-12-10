@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.renkyrielight.nomophobiaselfassessment",
-      "versionCode": 0,
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#6B43D6",
         "foregroundImage": "./assets/images/icon.png",
@@ -34,7 +34,8 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
