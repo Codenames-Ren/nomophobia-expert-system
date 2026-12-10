@@ -81,4 +81,5 @@ export const berandaStyles = StyleSheet.create({
         lineHeight: 20,
         color: colors.textSecondary,
     },
+    daftar: { gap: spacing.md },
 });
