@@ -101,10 +101,10 @@ export function buatPenjelasan(m: MasukanPenjelasan): Penjelasan {
 
     const kalimatCf =
         m.persenCf === 0
-            ? `Sistem tidak menemukan indikasi yang meyakinkan ${cf}%.`
-            : `Sistem meyakini indikasi ini sebesar ${cf}%.`;
+            ? `Sistem tidak menemukan indikasi yang meyakinkan (${cf}%).`
+            : `Sistem meyakini indikasi ini sebesar (${cf}%).`;
 
-    const angka = `${kalimatCf} Skor keparahanmu ${z} poin. Angka ini merupakan nilai yang dibaca dari profil jawaban kuesionermu.`;
+    const angka = `${kalimatCf} Skor keparahanmu ${z} poin. Angka ini merupakan nilai yang dibaca dari profil jawaban kuesionermu untuk mengukur level keparahan nomophobiamu.`;
 
     const { nama, tertinggi } = dimensiTertinggi(m.dimensi);
     const menonjol =

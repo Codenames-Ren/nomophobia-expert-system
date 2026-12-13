@@ -20,7 +20,7 @@ export default function CfCard({ persen }: CfCardProps) {
 
     return (
         <View style={s.card}>
-            <Text style={s.pertanyaan}>Seberapa yakin?</Text>
+            <Text style={s.pertanyaan}>Kemungkinan kamu terindikasi nomophobia: </Text>
 
             <View style={s.cfRow}>
                 <Text style={s.cfValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
