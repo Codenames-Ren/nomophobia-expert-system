@@ -19,7 +19,6 @@ export default function DimensionBar({ nama, skor, skorMaks }: dimensionBarProps
                 <View style={[s.fill, { width: `${Math.min(100, persen)}%` }]} />
             </View>
             <View style={s.valueWrap}>
-                <Text style={s.persen}>{persen}</Text>
                 <Text style={s.skor}>
                     {skor}/{skorMaks}
                 </Text>

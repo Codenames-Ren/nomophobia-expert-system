@@ -1,14 +1,16 @@
-import { resultCardStyles as s } from "@/styles";
-import { colors } from "@/theme";
 import { Text, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 
+import { resultCardStyles as s } from "@/styles";
+import { colors } from "@/theme";
+
 interface CfCardProps {
+    /** persen keyakinan, 0–100 */
     persen: number;
 }
 
-const UKURAN = 56;
-const TEBAL = 7;
+const UKURAN = 64;
+const TEBAL = 8;
 
 export default function CfCard({ persen }: CfCardProps) {
     const r = (UKURAN - TEBAL) / 2;
@@ -18,10 +20,7 @@ export default function CfCard({ persen }: CfCardProps) {
 
     return (
         <View style={s.card}>
-            <View style={s.titleRow}>
-                <View style={s.titleBar} />
-                <Text style={s.title}>Certainty Factor</Text>
-            </View>
+            <Text style={s.pertanyaan}>Seberapa yakin?</Text>
 
             <View style={s.cfRow}>
                 <Text style={s.cfValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
@@ -45,7 +44,7 @@ export default function CfCard({ persen }: CfCardProps) {
                 </Svg>
             </View>
 
-            <Text style={s.caption}>Tingkat keyakinan terindikasi nomophobia</Text>
+            <Text style={s.keterangan}>Certainty Factor</Text>
         </View>
     );
 }

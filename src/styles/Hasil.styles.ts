@@ -3,7 +3,7 @@ import { StyleSheet } from "react-native";
 
 export const hasilStyles = StyleSheet.create({
     identitas: { marginBottom: spacing.md },
-    duaKolom: { flexDirection: "row", gap: spacing.md },
+    tumpukan: { gap: spacing.md },
     judulBagian: {
         fontSize: typography.body,
         fontWeight: typography.weight.bold,
@@ -19,12 +19,13 @@ export const hasilStyles = StyleSheet.create({
         alignItems: "center",
         gap: spacing.xs,
     },
-    totalLabel: { fontSize: typography.small, color: colors.textSecondary },
+    totalLabel: { fontSize: typography.caption, color: colors.textSecondary },
     totalNilai: {
         fontSize: typography.bodyLarge,
         fontWeight: typography.weight.bold,
         color: colors.text,
     },
+    penjelasan: { marginTop: spacing.xl },
     kosong: {
         fontSize: typography.small,
         lineHeight: 20,

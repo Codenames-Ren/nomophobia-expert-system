@@ -6,10 +6,13 @@ import CatLoader from "@/components/CatLoader";
 import CfCard from "@/components/CfCard";
 import DimensionBar from "@/components/DimensionBar";
 import HistoryRow from "@/components/HistoryRow";
+import KesimpulanCard from "@/components/KesimpulanCard";
+import PenjelasanHasil from "@/components/PenjelasanHasil";
 import Screen from "@/components/Screen";
 import ScreenHeader from "@/components/ScreenHeader";
 import SugenoCard from "@/components/SugenoCard";
 import { fetchHasil, fetchReferensi } from "@/lib/api";
+import { levelHasil } from "@/lib/penjelasan";
 import type { Dimensi, HasilLengkap } from "@/lib/types";
 import { hasilStyles as s } from "@/styles";
 
@@ -45,8 +48,8 @@ export default function HasilScreen() {
         );
     }
 
-    // urutan sama dengan `dimensi`: Informasi, Kenyamanan, Komunikasi, Keterhubungan
     const skor = [hasil.skor_informasi, hasil.skor_kenyamanan, hasil.skor_komunikasi, hasil.skor_keterhubungan];
+    const level = levelHasil(hasil);
 
     return (
         <Screen>
@@ -56,9 +59,10 @@ export default function HasilScreen() {
                 <HistoryRow data={hasil} />
             </View>
 
-            <View style={s.duaKolom}>
+            <View style={s.tumpukan}>
+                <KesimpulanCard level={level} />
                 <CfCard persen={Number(hasil.persen_keyakinan)} />
-                <SugenoCard nilai={Number(hasil.output_sugeno)} level={hasil.level_sugeno} />
+                <SugenoCard nilai={Number(hasil.output_sugeno)} level={level} />
             </View>
 
             <Text style={s.judulBagian}>Skoring Berdasarkan Pengisian</Text>
@@ -67,10 +71,14 @@ export default function HasilScreen() {
             ))}
 
             <View style={s.totalBox}>
-                <Text style={s.totalLabel}>Total Skor NMP-Q (pembanding)</Text>
+                <Text style={s.totalLabel}>Pembanding</Text>
                 <Text style={s.totalNilai}>
-                    {hasil.skor_total} — {hasil.level_resmi}
+                    Skor resmi NMP-Q: {hasil.skor_total} — {hasil.level_resmi}
                 </Text>
+            </View>
+
+            <View style={s.penjelasan}>
+                <PenjelasanHasil hasil={hasil} dimensi={dimensi} />
             </View>
         </Screen>
     );
