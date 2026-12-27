@@ -1,7 +1,8 @@
 import { kategoriNmpq } from "./nmpq";
-import type { Dimensi, HasilLengkap } from "./types";
+import type { Dimensi, HasilLengkap, HasilSugeno } from "./types";
 
 export type LevelHasil = "Ringan" | "Sedang" | "Berat";
+
 const DAFTAR_LEVEL: LevelHasil[] = ["Ringan", "Sedang", "Berat"];
 
 const MAKNA: Record<LevelHasil, string> = {
@@ -47,7 +48,7 @@ export interface Penjelasan {
     saran: string;
 }
 
-export function levelHasil(h: Pick<HasilLengkap, "level_sugeno" | "output_sugeno">): LevelHasil {
+export function levelHasil(h: Pick<HasilSugeno, "level_sugeno" | "output_sugeno">): LevelHasil {
     const l = h.level_sugeno as LevelHasil;
     if (DAFTAR_LEVEL.includes(l)) return l;
     const dariZ = kategoriNmpq(Number(h.output_sugeno)).id as LevelHasil;
@@ -80,12 +81,13 @@ function gabungKlausa(nama: string[]): string {
 
 export function masukanDariHasil(h: HasilLengkap, dimensi: Dimensi[]): MasukanPenjelasan {
     const urut = [...dimensi].sort((a, b) => a.id_dimensi - b.id_dimensi);
-    const skor = [h.skor_informasi, h.skor_kenyamanan, h.skor_komunikasi, h.skor_keterhubungan];
+    const sg = h.hasil_sugeno;
+    const skor = [sg.skor_informasi, sg.skor_kenyamanan, sg.skor_komunikasi, sg.skor_keterhubungan];
     return {
-        level: levelHasil(h),
-        persenCf: Number(h.persen_keyakinan),
-        zStar: Number(h.output_sugeno),
-        skorTotal: Number(h.skor_total),
+        level: levelHasil(sg),
+        persenCf: Number(h.hasil_cf.persen_keyakinan),
+        zStar: Number(sg.output_sugeno),
+        skorTotal: Number(sg.skor_total),
         dimensi: urut.map((d, i) => ({
             nama: d.nama_dimensi,
             skor: Number(skor[i]),
