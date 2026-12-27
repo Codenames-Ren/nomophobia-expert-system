@@ -1,4 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
+import "expo-sqlite/localStorage/install";
+import { AppState, Platform } from "react-native";
 import "react-native-url-polyfill/auto";
 
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "https://YOUR-PROJECT.supabase.co";
@@ -37,12 +39,21 @@ function fetchTangguh(input: RequestInfo | URL, init?: RequestInit): Promise<Res
     return sekali(input, init, BATAS_BACA_MS).catch(() => sekali(input, init, BATAS_BACA_MS));
 }
 
-// Tanpa login: sesi auth tidak dipakai.
+// Session login disimpan supaya tetap masuk setelah app ditutup.
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     global: { fetch: fetchTangguh },
     auth: {
-        persistSession: false,
-        autoRefreshToken: false,
+        storage: localStorage,
+        persistSession: true,
+        autoRefreshToken: true,
         detectSessionInUrl: false,
     },
 });
+
+// Di HP, refresh token hanya jalan selama app aktif
+if (Platform.OS !== "web") {
+    AppState.addEventListener("change", state => {
+        if (state === "active") supabase.auth.startAutoRefresh();
+        else supabase.auth.stopAutoRefresh();
+    });
+}
