@@ -1,8 +1,8 @@
-import type { Dimensi, Item, JawabanInput } from "./types";
+import type { Dimensi, Item, JawabanInput, LevelNmpq } from "./types";
 
 export interface KategoriNmpq {
     en: string;
-    id: string;
+    id: LevelNmpq;
     min: number;
     max: number;
 }
