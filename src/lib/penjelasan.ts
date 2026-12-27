@@ -1,17 +1,19 @@
 import { kategoriNmpq } from "./nmpq";
-import type { Dimensi, HasilLengkap, HasilSugeno } from "./types";
+import type { Dimensi, HasilLengkap, HasilSugeno, LevelNmpq } from "./types";
 
-export type LevelHasil = "Ringan" | "Sedang" | "Berat";
+export type LevelHasil = LevelNmpq;
 
-const DAFTAR_LEVEL: LevelHasil[] = ["Ringan", "Sedang", "Berat"];
+const DAFTAR_LEVEL: LevelHasil[] = ["Tidak ada", "Ringan", "Sedang", "Berat"];
 
 const MAKNA: Record<LevelHasil, string> = {
+    "Tidak ada": "Hasil skriningmu tidak menunjukkan indikasi nomophobia.",
     Ringan: "Hasil skriningmu menunjukkan indikasi nomophobia tingkat ringan — rasa tidak nyaman saat jauh dari smartphone masih sesekali terasa.",
     Sedang: "Hasil skriningmu menunjukkan indikasi nomophobia tingkat sedang — kecemasan saat jauh dari smartphone cukup terasa.",
     Berat: "Hasil skriningmu menunjukkan indikasi nomophobia tingkat berat — kecemasan saat jauh dari smartphone terasa kuat.",
 };
 
 const SARAN: Record<LevelHasil, string> = {
+    "Tidak ada": "Pertahankan kebiasaan penggunaan smartphone yang seimbang.",
     Ringan: "Sesekali letakkan smartphone saat berkumpul dengan teman dan keluarga atau beristirahat agar tidak semakin ketergantungan gadget.",
     Sedang: "Coba batasi notifikasi yang tidak penting dan tentukan waktu bebas smartphone setiap hari.",
     Berat: "Pertimbangkan mengurangi penggunaan smartphone secara bertahap. Bila kecemasan saat jauh dari smartphone mengganggu aktivitasmu, konsultasikanlah ke psikolog.",
@@ -49,10 +51,8 @@ export interface Penjelasan {
 }
 
 export function levelHasil(h: Pick<HasilSugeno, "level_sugeno" | "output_sugeno">): LevelHasil {
-    const l = h.level_sugeno as LevelHasil;
-    if (DAFTAR_LEVEL.includes(l)) return l;
-    const dariZ = kategoriNmpq(Number(h.output_sugeno)).id as LevelHasil;
-    return DAFTAR_LEVEL.includes(dariZ) ? dariZ : "Ringan";
+    if (DAFTAR_LEVEL.includes(h.level_sugeno)) return h.level_sugeno;
+    return kategoriNmpq(Number(h.output_sugeno)).id;
 }
 
 export function maknaLevel(level: LevelHasil): string {
