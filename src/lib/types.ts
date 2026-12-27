@@ -1,14 +1,23 @@
 export type KelasFuzzy = "Rendah" | "Sedang" | "Tinggi";
 
+export type Role = "responden" | "admin";
+export type LevelNmpq = "Tidak ada" | "Ringan" | "Sedang" | "Berat";
+
+export interface Pengguna {
+    id: string;
+    nama_lengkap: string;
+    email: string;
+    role: Role;
+    tanggal_lahir: string | null;
+    dibuat_pada: string;
+}
+
 export interface Dimensi {
     id_dimensi: number;
     nama_dimensi: string;
-    jumlah_item: number;
     skor_min: number;
+    skor_sedang: number;
     skor_maks: number;
-    titik_tengah_rendah: number;
-    titik_tengah_sedang: number;
-    titik_tengah_tinggi: number;
 }
 
 export interface Item {
@@ -19,56 +28,73 @@ export interface Item {
 }
 
 export interface BobotCf {
+    id_bobot_cf: number;
     id_item: number;
     cf_pakar: number;
 }
 
+export interface BobotPakar extends BobotCf {
+    item: Pick<Item, "id_dimensi" | "teks_indonesia">;
+}
+
+export interface DetailRuleSugeno {
+    id_rule: number;
+    id_dimensi: number;
+    himpunan_fuzzy: KelasFuzzy;
+}
+
 export interface RuleSugeno {
     id_rule: number;
-    kelas_informasi: KelasFuzzy;
-    kelas_kenyamanan: KelasFuzzy;
-    kelas_komunikasi: KelasFuzzy;
-    kelas_keterhubungan: KelasFuzzy;
-    z: number;
-    level_bacaan: string;
+    nilai_z: number;
+    level: LevelNmpq;
+    detail_rule_sugeno: DetailRuleSugeno[];
 }
 
-export interface Responden {
-    id_responden: number;
-    nama: string | null;
-    waktu_isi: string;
+export interface RiwayatPengisian {
+    id_riwayat: number;
+    id_pengguna: string;
+    waktu_pengisian: string;
 }
 
-export interface Jawaban {
-    id_jawaban: number;
-    id_responden: number;
+export interface JawabanResponden {
+    id_riwayat: number;
     id_item: number;
     nilai: number;
 }
 
-export interface Hasil {
-    id_hasil: number;
-    id_responden: number;
-    skor_informasi: number;
-    skor_kenyamanan: number;
-    skor_komunikasi: number;
-    skor_keterhubungan: number;
-    skor_total: number;
-    level_resmi: string;
+export interface DetailJawaban extends JawabanResponden {
+    item: Pick<Item, "id_dimensi" | "teks_indonesia">;
+}
+
+export interface HasilCf {
+    id_hasil_cf: number;
+    id_riwayat: number;
     cf_informasi: number;
     cf_kenyamanan: number;
     cf_komunikasi: number;
     cf_keterhubungan: number;
     cf_akhir: number;
     persen_keyakinan: number;
-    output_sugeno: number;
-    level_sugeno: string;
-    waktu_hitung: string;
 }
 
-// Join table dari table hasil sama Responden
-export interface HasilLengkap extends Hasil {
-    responden: Pick<Responden, "nama" | "waktu_isi">;
+export interface HasilSugeno {
+    id_hasil_sugeno: number;
+    id_riwayat: number;
+    skor_informasi: number;
+    skor_kenyamanan: number;
+    skor_komunikasi: number;
+    skor_keterhubungan: number;
+    skor_total: number;
+    level_resmi: LevelNmpq;
+    output_sugeno: number;
+    level_sugeno: LevelNmpq;
+}
+
+// riwayat_pengisian beserta kedua hasilnya
+export interface HasilLengkap extends RiwayatPengisian {
+    hasil_cf: HasilCf;
+    hasil_sugeno: HasilSugeno;
+    pengguna: Pick<Pengguna, "nama_lengkap">;
 }
 
 export interface Referensi {
