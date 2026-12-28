@@ -1,6 +1,6 @@
 import { Link } from "expo-router";
 import { useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, Text, TextInput } from "react-native";
+import { KeyboardAvoidingView, Platform, Text, TextInput } from "react-native";
 
 import PrimaryButton from "@/components/PrimaryButton";
 import Screen from "@/components/Screen";
@@ -24,10 +24,7 @@ export default function Login() {
         if (error) {
             setError(error.code === "invalid_credentials" ? "Email atau password salah." : "Gagal masuk. Coba lagi.");
             setProses(false);
-            return;
         }
-        // pindah halaman diurus route guard
-        Alert.alert("Berhasil", "Login berhasil.");
     }
 
     return (
