@@ -10,17 +10,16 @@ const menus = [
         route: "/",
     },
     {
-        icon: "user",
-        route: "/profile",
-    },
-    {
         icon: "clock",
         route: "/riwayat",
-        alias: ["/hasil"],
     },
     {
         icon: "info",
         route: "/info",
+    },
+    {
+        icon: "user",
+        route: "/profile",
     },
 ] as const;
 
@@ -31,14 +30,14 @@ export default function DetailNavigation() {
         router.navigate(route as never);
     }
 
-    function aktif(route: string, alias: readonly string[] = []) {
-        return [route, ...alias].some(r => pathname === r);
+    function aktif(route: string) {
+        return pathname === route;
     }
 
     return (
         <View style={detailNavigationStyles.container}>
             {menus.map(item => {
-                const isActive = aktif(item.route, "alias" in item ? item.alias : undefined);
+                const isActive = aktif(item.route);
 
                 return (
                     <Pressable
