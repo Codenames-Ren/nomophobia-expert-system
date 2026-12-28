@@ -10,8 +10,8 @@ const menus = [
         route: "/",
     },
     {
-        icon: "clipboard",
-        route: "/kuesioner",
+        icon: "user",
+        route: "/profile",
     },
     {
         icon: "clock",
