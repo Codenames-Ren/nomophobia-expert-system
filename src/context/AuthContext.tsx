@@ -9,6 +9,7 @@ interface AuthValue {
     pengguna: Pengguna | null;
     memuat: boolean;
     error: string | null;
+    perbaruiPengguna: (p: Pengguna) => void;
     keluar: () => Promise<void>;
 }
 
@@ -57,7 +58,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const memuat = session === undefined || (!!session && !profil && !error);
 
     return (
-        <AuthContext.Provider value={{ session: session ?? null, pengguna: profil, memuat, error, keluar }}>
+        <AuthContext.Provider
+            value={{ session: session ?? null, pengguna: profil, memuat, error, keluar, perbaruiPengguna: setPengguna }}
+        >
             {children}
         </AuthContext.Provider>
     );
