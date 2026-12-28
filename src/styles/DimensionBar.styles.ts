@@ -24,4 +24,14 @@ export const dimensionBarStyles = StyleSheet.create({
     valueWrap: { width: 52, alignItems: "flex-end" },
     persen: { fontSize: typography.small, color: colors.text },
     skor: { fontSize: typography.caption, color: colors.caption },
+    detail: {
+        backgroundColor: colors.surface,
+        borderRadius: radius.md,
+        padding: spacing.md,
+        gap: spacing.sm,
+        marginBottom: spacing.sm,
+    },
+    soal: { flexDirection: "row", gap: spacing.md },
+    soalTeks: { flex: 1, fontSize: typography.small, color: colors.text },
+    soalNilai: { fontSize: typography.small, fontWeight: typography.weight.bold, color: colors.primary },
 });
