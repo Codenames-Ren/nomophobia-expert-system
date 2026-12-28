@@ -15,10 +15,10 @@ export const KATEGORI_NMPQ: KategoriNmpq[] = [
 ];
 
 export function kategoriNmpq(skor: number): KategoriNmpq {
-    const s = Math.round(skor * 100) / 100;
+    const s = Math.round(skor);
     if (s <= 20) return KATEGORI_NMPQ[0];
-    if (s < 60) return KATEGORI_NMPQ[1];
-    if (s < 100) return KATEGORI_NMPQ[2];
+    if (s <= 59) return KATEGORI_NMPQ[1];
+    if (s <= 99) return KATEGORI_NMPQ[2];
     return KATEGORI_NMPQ[3];
 }
 
