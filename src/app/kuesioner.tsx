@@ -11,9 +11,7 @@ import { colors } from "@/theme";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { KeyboardAvoidingView, Platform, Text, TextInput, View } from "react-native";
-
-const LANGKAH_NAMA = -1;
+import { Text, View } from "react-native";
 
 export default function Kuesioner() {
     useBackToHome();
@@ -21,8 +19,7 @@ export default function Kuesioner() {
 
     const [items, setItems] = useState<Item[] | null>(null);
     const [errMuat, setErrMuat] = useState<string | null>(null);
-    const [nama, setNama] = useState("");
-    const [step, setStep] = useState(LANGKAH_NAMA);
+    const [step, setStep] = useState(0);
     const [jawaban, setJawaban] = useState<Record<number, number>>({});
     const [menyimpan, setMenyimpan] = useState(false);
     const [errSimpan, setErrSimpan] = useState<string | null>(null);
@@ -35,7 +32,7 @@ export default function Kuesioner() {
 
     if (errMuat) {
         return (
-            <Screen>
+            <Screen withNav={false}>
                 <ScreenHeader title="Kuesioner" />
                 <Text style={s.error}>
                     Pertanyaan belum bisa dimuat: {errMuat}. Periksa koneksi internet, lalu buka ulang layar ini.
@@ -48,38 +45,6 @@ export default function Kuesioner() {
         return <CatLoader message={menyimpan ? "Menghitung hasil…" : "Memuat pertanyaan…"} />;
     }
 
-    if (step === LANGKAH_NAMA) {
-        return (
-            <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-                <Screen>
-                    <ScreenHeader title="Kuesioner" />
-                    <Text style={s.namaTitle}>Sebelum mulai</Text>
-                    <Text style={s.namaDesc}>
-                        Tuliskan nama Anda agar pengisian ini bisa dikenali di Riwayat. Nama hanya diisi sekali.
-                    </Text>
-                    <TextInput
-                        style={s.input}
-                        value={nama}
-                        onChangeText={setNama}
-                        placeholder="Nama Anda"
-                        placeholderTextColor={colors.caption}
-                        autoCapitalize="words"
-                        maxLength={100}
-                    />
-                    <View style={s.actions}>
-                        <PrimaryButton
-                            style={s.action}
-                            label="Mulai"
-                            icon="arrow-right"
-                            disabled={nama.trim().length === 0}
-                            onPress={() => setStep(0)}
-                        />
-                    </View>
-                </Screen>
-            </KeyboardAvoidingView>
-        );
-    }
-
     const total = items.length;
     const item = items[step];
     const nilai = jawaban[item.id_item] ?? null;
@@ -89,12 +54,7 @@ export default function Kuesioner() {
         setMenyimpan(true);
         setErrSimpan(null);
         try {
-            const id = await simpanPengisian(nama, jawaban);
-            // reset supaya pengisian berikutnya mulai bersih
-            setNama("");
-            setJawaban({});
-            setStep(LANGKAH_NAMA);
-            setMenyimpan(false);
+            const id = await simpanPengisian(jawaban);
             router.replace({ pathname: "/hasil", params: { id: String(id) } });
         } catch (e: any) {
             setMenyimpan(false);
@@ -103,7 +63,7 @@ export default function Kuesioner() {
     }
 
     return (
-        <Screen>
+        <Screen withNav={false}>
             <ScreenHeader title="Kuesioner" />
 
             <View style={s.progressRow}>
@@ -126,7 +86,7 @@ export default function Kuesioner() {
                 <Text style={s.hintText}>Pilih angka 1–7 sesuai dengan tingkat persetujuan Anda.</Text>
             </View>
 
-            {errSimpan && <Text style={s.error}>{errSimpan}</Text>}
+            {errSimpan && <Text style={s.error}>Hasil gagal disimpan: {errSimpan}</Text>}
 
             <View style={s.actions}>
                 <PrimaryButton
@@ -135,11 +95,12 @@ export default function Kuesioner() {
                     label="Kembali"
                     icon="arrow-left"
                     iconPosition="left"
+                    disabled={step === 0}
                     onPress={() => setStep(v => v - 1)}
                 />
                 <PrimaryButton
                     style={s.action}
-                    label={terakhir ? "Selesai" : "Lanjut"}
+                    label={terakhir ? "Lihat Hasil" : "Lanjut"}
                     icon={terakhir ? "check" : "arrow-right"}
                     disabled={nilai === null}
                     onPress={terakhir ? kirim : () => setStep(v => v + 1)}

@@ -44,29 +44,6 @@ export const kuesionerStyles = StyleSheet.create({
     actions: { flexDirection: "row", gap: spacing.md, marginTop: spacing.xl },
     action: { flex: 1 },
 
-    namaTitle: {
-        fontSize: typography.subtitle,
-        fontWeight: typography.weight.bold,
-        color: colors.text,
-    },
-    namaDesc: {
-        fontSize: typography.small,
-        lineHeight: 20,
-        color: colors.textSecondary,
-        marginTop: spacing.xs,
-        marginBottom: spacing.lg,
-    },
-    input: {
-        height: 54,
-        borderRadius: radius.md,
-        borderWidth: 1,
-        borderColor: colors.divider,
-        backgroundColor: colors.surface,
-        paddingHorizontal: spacing.lg,
-        fontSize: typography.body,
-        color: colors.text,
-    },
-
     error: {
         color: colors.danger,
         fontSize: typography.small,
