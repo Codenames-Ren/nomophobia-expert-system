@@ -1,32 +1,76 @@
 import { Stack, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
-import { View } from "react-native";
+import { Text, View } from "react-native";
 
+import CatLoader from "@/components/CatLoader";
 import DetailNavigation from "@/components/DetailNavigation";
+import PrimaryButton from "@/components/PrimaryButton";
 import SplashLoader from "@/components/SplashLoader";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { authStyles as s } from "@/styles";
 import { colors } from "@/theme";
 
 // Layar yang menampilkan navigasi bawah melayang.
 const RUTE_DENGAN_NAV = ["/", "/kuesioner", "/riwayat", "/info", "/hasil"];
 
-export default function RootLayout() {
+function Navigasi() {
     const pathname = usePathname();
-    const [splash, setSplash] = useState(true);
-    const tampilNav = RUTE_DENGAN_NAV.includes(pathname);
+    const { pengguna, memuat, error, keluar } = useAuth();
+    const responden = pengguna?.role === "responden";
+    const admin = pengguna?.role === "admin";
+
+    if (memuat) return <CatLoader message="Memuat akun…" />;
+
+    if (error) {
+        return (
+            <View style={s.gagal}>
+                <Text style={s.error}>{error}</Text>
+                <PrimaryButton label="Keluar" onPress={keluar} />
+            </View>
+        );
+    }
 
     return (
-        <View style={{ flex: 1, backgroundColor: colors.background }}>
-            <StatusBar style="dark" />
+        <>
             <Stack
                 screenOptions={{
                     headerShown: false,
                     animation: "fade",
                     contentStyle: { backgroundColor: colors.background },
                 }}
-            />
-            {tampilNav && <DetailNavigation />}
-            {splash && <SplashLoader onFinish={() => setSplash(false)} />}
-        </View>
+            >
+                <Stack.Protected guard={!pengguna}>
+                    <Stack.Screen name="login" />
+                    <Stack.Screen name="register" />
+                </Stack.Protected>
+                <Stack.Protected guard={responden}>
+                    <Stack.Screen name="index" />
+                    <Stack.Screen name="kuesioner" />
+                    <Stack.Screen name="riwayat" />
+                    <Stack.Screen name="info" />
+                    <Stack.Screen name="hasil" />
+                    <Stack.Screen name="profile" />
+                </Stack.Protected>
+                <Stack.Protected guard={admin}>
+                    <Stack.Screen name="admin" />
+                </Stack.Protected>
+            </Stack>
+            {responden && RUTE_DENGAN_NAV.includes(pathname) && <DetailNavigation />}
+        </>
+    );
+}
+
+export default function RootLayout() {
+    const [splash, setSplash] = useState(true);
+
+    return (
+        <AuthProvider>
+            <View style={{ flex: 1, backgroundColor: colors.background }}>
+                <StatusBar style="dark" />
+                <Navigasi />
+                {splash && <SplashLoader onFinish={() => setSplash(false)} />}
+            </View>
+        </AuthProvider>
     );
 }
