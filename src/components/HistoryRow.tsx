@@ -14,8 +14,8 @@ interface HistoryRowProps {
 }
 
 export default function HistoryRow({ data, onPress, ringkas = false, waktuDulu = false }: HistoryRowProps) {
-    const nama = data.responden.nama ?? "Tanpa nama";
-    const waktu = formatWaktu(data.responden.waktu_isi);
+    const nama = data.pengguna.nama_lengkap;
+    const waktu = formatWaktu(data.waktu_pengisian);
 
     const konten = (
         <>
@@ -30,10 +30,12 @@ export default function HistoryRow({ data, onPress, ringkas = false, waktuDulu =
                 {ringkas && (
                     <View style={s.badges}>
                         <View style={s.badge}>
-                            <Text style={s.badgeText}>Terindikasi {Number(data.persen_keyakinan).toFixed(2)}%</Text>
+                            <Text style={s.badgeText}>
+                                Terindikasi {Number(data.hasil_cf.persen_keyakinan).toFixed(2)}%
+                            </Text>
                         </View>
                         <View style={s.badge}>
-                            <Text style={s.badgeText}>Tingkat Keparahan {data.level_sugeno}</Text>
+                            <Text style={s.badgeText}>Tingkat Keparahan {data.hasil_sugeno.level_sugeno}</Text>
                         </View>
                     </View>
                 )}
