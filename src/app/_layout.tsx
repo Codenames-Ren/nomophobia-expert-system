@@ -12,7 +12,7 @@ import { authStyles as s } from "@/styles";
 import { colors } from "@/theme";
 
 // Layar yang menampilkan navigasi bawah melayang.
-const RUTE_DENGAN_NAV = ["/", "/profile", "/riwayat", "/info", "/hasil"];
+const RUTE_DENGAN_NAV = ["/", "/riwayat", "/info", "/profile"];
 
 function Navigasi() {
     const pathname = usePathname();
