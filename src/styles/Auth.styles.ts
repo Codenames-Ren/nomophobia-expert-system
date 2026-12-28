@@ -16,6 +16,15 @@ export const authStyles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
     },
+    label: { fontSize: typography.small, color: colors.textSecondary, marginBottom: spacing.xs },
+    terkunci: { backgroundColor: colors.primaryTint, color: colors.caption },
+    bagian: {
+        fontSize: typography.bodyLarge,
+        fontWeight: typography.weight.bold,
+        color: colors.text,
+        marginTop: spacing.xl,
+        marginBottom: spacing.md,
+    },
     inisial: {
         color: colors.textOnPrimary,
         fontSize: typography.bodyLarge,
