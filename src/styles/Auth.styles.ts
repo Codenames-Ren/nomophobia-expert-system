@@ -2,6 +2,31 @@ import { colors, radius, spacing, typography } from "@/theme";
 import { StyleSheet } from "react-native";
 
 export const authStyles = StyleSheet.create({
+    headerAdmin: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: spacing.md,
+        marginBottom: spacing.xl,
+    },
+    avatar: {
+        width: 44,
+        height: 44,
+        borderRadius: radius.pill,
+        backgroundColor: colors.primary,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    inisial: {
+        color: colors.textOnPrimary,
+        fontSize: typography.bodyLarge,
+        fontWeight: typography.weight.bold,
+    },
+    sapaan: {
+        flex: 1,
+        fontSize: typography.bodyLarge,
+        fontWeight: typography.weight.semibold,
+        color: colors.text,
+    },
     judul: {
         fontSize: typography.title,
         fontWeight: typography.weight.bold,
