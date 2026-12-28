@@ -11,9 +11,9 @@ import PenjelasanHasil from "@/components/PenjelasanHasil";
 import Screen from "@/components/Screen";
 import ScreenHeader from "@/components/ScreenHeader";
 import SugenoCard from "@/components/SugenoCard";
-import { fetchHasil, fetchReferensi } from "@/lib/api";
+import { fetchDetailJawaban, fetchHasil, fetchReferensi } from "@/lib/api";
 import { levelHasil } from "@/lib/penjelasan";
-import type { Dimensi, HasilLengkap } from "@/lib/types";
+import type { DetailJawaban, Dimensi, HasilLengkap } from "@/lib/types";
 import { hasilStyles as s } from "@/styles";
 
 export default function HasilScreen() {
@@ -21,6 +21,7 @@ export default function HasilScreen() {
 
     const [hasil, setHasil] = useState<HasilLengkap | null>(null);
     const [dimensi, setDimensi] = useState<Dimensi[]>([]);
+    const [jawaban, setJawaban] = useState<DetailJawaban[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -29,7 +30,8 @@ export default function HasilScreen() {
         setError(null);
 
         Promise.all([fetchHasil(id ? Number(id) : undefined), fetchReferensi()])
-            .then(([h, ref]) => {
+            .then(async ([h, ref]) => {
+                setJawaban(h ? await fetchDetailJawaban(h.id_riwayat) : []);
                 setHasil(h);
                 setDimensi([...ref.dimensi].sort((a, b) => a.id_dimensi - b.id_dimensi));
             })
@@ -41,18 +43,19 @@ export default function HasilScreen() {
 
     if (error || !hasil) {
         return (
-            <Screen>
+            <Screen withNav={false}>
                 <ScreenHeader title="Hasil" />
                 <Text style={s.kosong}>{error ?? "Belum ada hasil. Isi kuesioner terlebih dahulu."}</Text>
             </Screen>
         );
     }
 
-    const skor = [hasil.skor_informasi, hasil.skor_kenyamanan, hasil.skor_komunikasi, hasil.skor_keterhubungan];
-    const level = levelHasil(hasil);
+    const sg = hasil.hasil_sugeno;
+    const skor = [sg.skor_informasi, sg.skor_kenyamanan, sg.skor_komunikasi, sg.skor_keterhubungan];
+    const level = levelHasil(sg);
 
     return (
-        <Screen>
+        <Screen withNav={false}>
             <ScreenHeader title="Hasil" />
 
             <View style={s.identitas}>
@@ -61,19 +64,25 @@ export default function HasilScreen() {
 
             <View style={s.tumpukan}>
                 <KesimpulanCard level={level} />
-                <CfCard persen={Number(hasil.persen_keyakinan)} />
-                <SugenoCard nilai={Number(hasil.output_sugeno)} level={level} />
+                <CfCard persen={Number(hasil.hasil_cf.persen_keyakinan)} />
+                <SugenoCard nilai={Number(sg.output_sugeno)} level={level} />
             </View>
 
             <Text style={s.judulBagian}>Skoring Berdasarkan Pengisian</Text>
             {dimensi.map((d, i) => (
-                <DimensionBar key={d.id_dimensi} nama={d.nama_dimensi} skor={skor[i]} skorMaks={d.skor_maks} />
+                <DimensionBar
+                    key={d.id_dimensi}
+                    nama={d.nama_dimensi}
+                    skor={skor[i]}
+                    skorMaks={d.skor_maks}
+                    jawaban={jawaban.filter(j => j.item.id_dimensi === d.id_dimensi)}
+                />
             ))}
 
             <View style={s.totalBox}>
                 <Text style={s.totalLabel}>Pembanding</Text>
                 <Text style={s.totalNilai}>
-                    Skor resmi NMP-Q: {hasil.skor_total} — {hasil.level_resmi}
+                    Skor resmi NMP-Q: {sg.skor_total} — {sg.level_resmi}
                 </Text>
             </View>
 
