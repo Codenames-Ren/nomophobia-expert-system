@@ -109,13 +109,13 @@ export default function Beranda() {
                     <View style={s.daftar}>
                         {terbaru.map(h => (
                             <HistoryRow
-                                key={h.id_hasil}
+                                key={h.id_riwayat}
                                 data={h}
                                 waktuDulu
                                 onPress={() =>
                                     router.push({
                                         pathname: "/hasil",
-                                        params: { id: String(h.id_responden) },
+                                        params: { id: String(h.id_riwayat) },
                                     })
                                 }
                             />
