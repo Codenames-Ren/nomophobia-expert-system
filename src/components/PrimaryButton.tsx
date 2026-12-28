@@ -11,7 +11,7 @@ type IconName = React.ComponentProps<typeof Feather>["name"];
 interface PrimaryButtonProps {
     label: string;
     onPress: () => void;
-    variant?: "primary" | "outline";
+    variant?: "primary" | "outline" | "success";
     icon?: IconName;
     iconPosition?: "left" | "right";
     leftAdornment?: ReactNode;
@@ -52,7 +52,11 @@ export default function PrimaryButton({
                 <View style={s.content}>{isi}</View>
             ) : (
                 <LinearGradient
-                    colors={[colors.gradientStart, colors.gradientEnd]}
+                    colors={
+                        variant === "success"
+                            ? [colors.success, colors.success]
+                            : [colors.gradientStart, colors.gradientEnd]
+                    }
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                     style={s.content}
