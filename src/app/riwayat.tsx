@@ -4,7 +4,6 @@ import HistoryRow from "@/components/HistoryRow";
 import Pagination from "@/components/Pagination";
 import Screen from "@/components/Screen";
 import ScreenHeader from "@/components/ScreenHeader";
-import SearchBar from "@/components/SearchBar";
 import { useBackToHome } from "@/hooks/useBackToHome";
 import { fetchRiwayat } from "@/lib/api";
 import { formatWaktu } from "@/lib/format";
@@ -25,11 +24,10 @@ type FilterLevel = "Semua" | Level;
 const PILIHAN_LEVEL: FilterLevel[] = ["Semua", ...LEVEL];
 
 interface Filter {
-    cari: string;
     level: FilterLevel;
-    tanggal: string; // label tanggal, atau SEMUA_TANGGAL
+    tanggal: string;
 }
-const FILTER_BAWAAN: Filter = { cari: "", level: "Semua", tanggal: SEMUA_TANGGAL };
+const FILTER_BAWAAN: Filter = { level: "Semua", tanggal: SEMUA_TANGGAL };
 
 type NamaDropdown = "level" | "tanggal";
 
@@ -38,11 +36,7 @@ function bukaTutup(sekarang: NamaDropdown | null, target: NamaDropdown): NamaDro
 }
 
 function filterAktif(f: Filter): boolean {
-    return f.cari.trim() !== "" || f.level !== "Semua" || f.tanggal !== SEMUA_TANGGAL;
-}
-
-function cocokLevel(levelResmi: string, level: FilterLevel): boolean {
-    return level === "Semua" || levelResmi.includes(`(${level})`);
+    return f.level !== "Semua" || f.tanggal !== SEMUA_TANGGAL;
 }
 
 function labelTanggal(iso: string): string {
@@ -50,24 +44,15 @@ function labelTanggal(iso: string): string {
 }
 
 function saring(data: HasilLengkap[], f: Filter): HasilLengkap[] {
-    const kata = f.cari.trim().toLowerCase();
     return data.filter(
         h =>
-            (kata === "" || (h.responden.nama ?? "").toLowerCase().includes(kata)) &&
-            cocokLevel(h.level_resmi, f.level) &&
-            (f.tanggal === SEMUA_TANGGAL || labelTanggal(h.responden.waktu_isi) === f.tanggal),
+            (f.level === "Semua" || h.hasil_sugeno.level_sugeno === f.level) &&
+            (f.tanggal === SEMUA_TANGGAL || labelTanggal(h.waktu_pengisian) === f.tanggal),
     );
 }
 
 function daftarTanggal(data: HasilLengkap[]): string[] {
-    const terbaru = new Map<string, number>();
-    for (const h of data) {
-        const label = labelTanggal(h.responden.waktu_isi);
-        const t = new Date(h.responden.waktu_isi).getTime();
-        if (!terbaru.has(label) || t > (terbaru.get(label) as number)) terbaru.set(label, t);
-    }
-    const urut = [...terbaru.entries()].sort((a, b) => b[1] - a[1]).map(([l]) => l);
-    return [SEMUA_TANGGAL, ...urut];
+    return [SEMUA_TANGGAL, ...new Set(data.map(h => labelTanggal(h.waktu_pengisian)))];
 }
 
 function hitungTampilan(data: HasilLengkap[], filter: Filter, page: number) {
@@ -136,13 +121,6 @@ export default function Riwayat() {
                 </View>
             ) : (
                 <>
-                    <SearchBar
-                        style={s.cari}
-                        value={filter.cari}
-                        onChangeText={t => ubahFilter({ cari: t })}
-                        placeholder="Cari nama responden"
-                    />
-
                     {terbuka && (
                         <Pressable
                             style={s.latar}
@@ -190,13 +168,13 @@ export default function Riwayat() {
                         <View style={s.daftar}>
                             {tampil!.baris.map(h => (
                                 <HistoryRow
-                                    key={h.id_hasil}
+                                    key={h.id_riwayat}
                                     data={h}
                                     ringkas
                                     onPress={() =>
                                         router.push({
                                             pathname: "/hasil",
-                                            params: { id: String(h.id_responden) },
+                                            params: { id: String(h.id_riwayat) },
                                         })
                                     }
                                 />
