@@ -16,11 +16,11 @@ const RUTE_DENGAN_NAV = ["/", "/riwayat", "/info", "/profile"];
 
 function Navigasi() {
     const pathname = usePathname();
-    const { pengguna, memuat, error, keluar } = useAuth();
+    const { pengguna, memuat, transisi, error, keluar } = useAuth();
     const responden = pengguna?.role === "responden";
     const admin = pengguna?.role === "admin";
 
-    if (memuat) return <CatLoader message="Memuat akun…" />;
+    if (memuat || transisi) return <CatLoader message="Memuat akun…" />;
 
     if (error) {
         return (
