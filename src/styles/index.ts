@@ -1,3 +1,4 @@
+export * from "./Admin.styles";
 export * from "./Auth.styles";
 export * from "./Beranda.styles";
 export * from "./CatLoader.styles";

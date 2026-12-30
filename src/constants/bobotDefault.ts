@@ -1,0 +1,23 @@
+// Bobot pakar default bersumber dari jurnal Saddhono
+export const BOBOT_DEFAULT: Record<number, number> = {
+    1: 0.6,
+    2: 0.6,
+    3: 0.6,
+    4: 0.6,
+    5: 0.6,
+    6: 0.8,
+    7: 0.8,
+    8: 0.6,
+    9: 0.4,
+    10: 0.6,
+    11: 0.6,
+    12: 0.8,
+    13: 0.6,
+    14: 0.8,
+    15: 0.6,
+    16: 0.4,
+    17: 0.6,
+    18: 0.6,
+    19: 0.6,
+    20: 0.2,
+};
