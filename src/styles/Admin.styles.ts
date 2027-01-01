@@ -56,4 +56,11 @@ export const adminStyles = StyleSheet.create({
         marginBottom: spacing.md,
     },
     tombol: { flex: 1 },
+    isi: { paddingHorizontal: spacing.lg },
+    heroAtas: {
+        position: "absolute",
+        left: spacing.lg,
+        right: spacing.lg,
+    },
+    judulTengah: { textAlign: "center" },
 });
