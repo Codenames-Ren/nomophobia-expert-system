@@ -120,7 +120,7 @@ export async function fetchDetailJawaban(idRiwayat: number): Promise<DetailJawab
 export async function fetchBobot(): Promise<BobotPakar[]> {
     const { data, error } = await supabase
         .from("bobot_cf")
-        .select("*, item(id_dimensi, teks_indonesia)")
+        .select("*, item(id_dimensi, teks_indonesia, dimensi(nama_dimensi))")
         .order("id_item");
 
     if (error) throw error;

@@ -7,9 +7,11 @@ import { BOBOT_DEFAULT } from "@/constants/bobotDefault";
 import { useAuth } from "@/context/AuthContext";
 import { fetchBobot, ubahBobot } from "@/lib/api";
 import type { BobotPakar } from "@/lib/types";
-import { adminStyles as a, authStyles as s } from "@/styles";
+import { adminStyles as a, authStyles as s, warnaDimensi } from "@/styles";
+import { spacing } from "@/theme";
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const PER_HALAMAN = 10;
 
@@ -41,6 +43,7 @@ function periksa(teks: string): string | null {
 
 export default function Admin() {
     const { pengguna, keluar } = useAuth();
+    const insets = useSafeAreaInsets();
     const inisial = pengguna?.nama_lengkap.trim().charAt(0).toUpperCase() || "A";
 
     const [bobot, setBobot] = useState<BobotPakar[] | null>(null);
@@ -51,7 +54,6 @@ export default function Admin() {
     const [menyimpan, setMenyimpan] = useState(false);
     const [aksi, setAksi] = useState<Aksi>(null);
     const [halaman, setHalaman] = useState(1);
-    // item yang perlu digulir ke layar; 0 = awal daftar
     const [sasaran, setSasaran] = useState<{ id: number } | null>(null);
     const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
     const posisiDaftar = useRef(0);
@@ -75,7 +77,6 @@ export default function Admin() {
         return () => clearTimeout(t);
     }, [aksi]);
 
-    // tunggu halaman baru selesai diukur sebelum menggulir
     useEffect(() => {
         if (!sasaran) return;
         const t = setTimeout(() => {
@@ -102,8 +103,13 @@ export default function Admin() {
         isiFormulir(Object.fromEntries(bobot.map(b => [b.id_item, keTeks(BOBOT_DEFAULT[b.id_item])])), "reset");
     }
 
+    const adaPerubahan = !!bobot?.some(b => {
+        const teks = (isian[b.id_item] ?? "").trim();
+        return teks === "" || keAngka(teks) !== Number(b.cf_pakar);
+    });
+
     async function simpan() {
-        if (!bobot || menyimpan || aksi?.jenis === "simpan") return;
+        if (!bobot || menyimpan || !adaPerubahan) return;
         setErrSimpan(null);
 
         const temuan: Record<number, string> = {};
@@ -124,7 +130,6 @@ export default function Admin() {
         const berubah = bobot.filter(b => keAngka(isian[b.id_item]) !== Number(b.cf_pakar));
         const hasil = await Promise.allSettled(berubah.map(b => ubahBobot(b.id_bobot_cf, keAngka(isian[b.id_item]))));
 
-        // yang berhasil masuk database jadi patokan Cancel yang baru
         const masuk = new Set(berubah.filter((_, i) => hasil[i].status === "fulfilled").map(b => b.id_item));
         setBobot(bobot.map(b => (masuk.has(b.id_item) ? { ...b, cf_pakar: keAngka(isian[b.id_item]) } : b)));
         setMenyimpan(false);
@@ -165,34 +170,55 @@ export default function Admin() {
                                 posisiDaftar.current = e.nativeEvent.layout.y;
                             }}
                         >
-                            {tampil.map(b => (
-                                <View
-                                    key={b.id_item}
-                                    style={a.item}
-                                    onLayout={e => {
-                                        posisiItem.current[b.id_item] = e.nativeEvent.layout.y;
-                                    }}
-                                >
-                                    <View style={a.baris}>
-                                        <Text style={a.teks}>
-                                            {b.id_item}. {b.item.teks_indonesia}
-                                        </Text>
-                                        <TextInput
-                                            style={[a.input, !!salah[b.id_item] && a.inputSalah]}
-                                            value={isian[b.id_item]}
-                                            onChangeText={t => {
-                                                setIsian(v => ({ ...v, [b.id_item]: t }));
-                                                setAksi(null);
-                                            }}
-                                            editable={!menyimpan}
-                                            keyboardType="decimal-pad"
-                                            selectTextOnFocus
-                                            accessibilityLabel={`Bobot item ${b.id_item}`}
-                                        />
+                            {tampil.map(b => {
+                                const warna = warnaDimensi[b.item.id_dimensi];
+                                const nilai = keAngka(isian[b.id_item] ?? "");
+                                // panjang bar mengikuti isi kolom, 0 kalau bukan angka
+                                const lebar = Number.isFinite(nilai) ? Math.min(1, Math.max(0, nilai)) : 0;
+
+                                return (
+                                    <View
+                                        key={b.id_item}
+                                        style={a.item}
+                                        onLayout={e => {
+                                            posisiItem.current[b.id_item] = e.nativeEvent.layout.y;
+                                        }}
+                                    >
+                                        <View style={a.kepala}>
+                                            <View style={[a.bulat, { backgroundColor: warna?.latar }]}>
+                                                <Text style={[a.nomor, { color: warna?.teks }]}>{b.id_item}</Text>
+                                            </View>
+                                            <View style={[a.chip, { backgroundColor: warna?.latar }]}>
+                                                <Text style={[a.chipTeks, { color: warna?.teks }]}>
+                                                    {b.item.dimensi.nama_dimensi}
+                                                </Text>
+                                            </View>
+                                            <TextInput
+                                                style={[a.input, !!salah[b.id_item] && a.inputSalah]}
+                                                value={isian[b.id_item]}
+                                                onChangeText={t => {
+                                                    setIsian(v => ({ ...v, [b.id_item]: t }));
+                                                    setAksi(null);
+                                                }}
+                                                editable={!menyimpan}
+                                                keyboardType="decimal-pad"
+                                                selectTextOnFocus
+                                                accessibilityLabel={`Bobot item ${b.id_item}`}
+                                            />
+                                        </View>
+                                        {salah[b.id_item] && <Text style={a.error}>{salah[b.id_item]}</Text>}
+                                        <Text style={a.teks}>{b.item.teks_indonesia}</Text>
+                                        <View style={a.jalur}>
+                                            <View
+                                                style={[
+                                                    a.isiJalur,
+                                                    { width: `${lebar * 100}%`, backgroundColor: warna?.teks },
+                                                ]}
+                                            />
+                                        </View>
                                     </View>
-                                    {salah[b.id_item] && <Text style={a.error}>{salah[b.id_item]}</Text>}
-                                </View>
-                            ))}
+                                );
+                            })}
                         </View>
 
                         <View style={a.isi}>
@@ -202,35 +228,39 @@ export default function Admin() {
                                 onPrev={() => pindah(halaman - 1)}
                                 onNext={() => pindah(halaman + 1)}
                             />
-
-                            {errSimpan && <Text style={a.pesan}>{errSimpan}</Text>}
-
-                            <View style={a.aksi}>
-                                <PrimaryButton
-                                    style={a.tombol}
-                                    variant={direset ? "success" : "outline"}
-                                    label={direset ? "Direset" : "Reset"}
-                                    disabled={menyimpan}
-                                    onPress={reset}
-                                />
-                                <PrimaryButton
-                                    style={a.tombol}
-                                    variant={dibatalkan ? "success" : "outline"}
-                                    label={dibatalkan ? "Dibatalkan" : "Cancel"}
-                                    disabled={menyimpan}
-                                    onPress={() => isiFormulir(keIsian(bobot), "batal")}
-                                />
-                            </View>
-                            <PrimaryButton
-                                variant={disimpan ? "success" : "primary"}
-                                label={disimpan ? "Tersimpan" : menyimpan ? "Menyimpan…" : "Save"}
-                                disabled={menyimpan}
-                                onPress={simpan}
-                            />
                         </View>
                     </>
                 )}
             </Screen>
+
+            {bobot && (
+                <View style={[a.barBawah, { paddingBottom: insets.bottom + spacing.md }]}>
+                    {errSimpan && <Text style={[a.pesan, { marginTop: 0 }]}>{errSimpan}</Text>}
+
+                    <View style={a.aksi}>
+                        <PrimaryButton
+                            style={a.tombol}
+                            variant={direset ? "success" : "outline"}
+                            label={direset ? "Direset" : "Reset"}
+                            disabled={menyimpan}
+                            onPress={reset}
+                        />
+                        <PrimaryButton
+                            style={a.tombol}
+                            variant={dibatalkan ? "success" : "outline"}
+                            label={dibatalkan ? "Dibatalkan" : "Cancel"}
+                            disabled={menyimpan || (!adaPerubahan && !dibatalkan)}
+                            onPress={() => adaPerubahan && isiFormulir(keIsian(bobot), "batal")}
+                        />
+                    </View>
+                    <PrimaryButton
+                        variant={disimpan ? "success" : "primary"}
+                        label={disimpan ? "Tersimpan" : menyimpan ? "Menyimpan…" : "Save"}
+                        disabled={menyimpan || (!adaPerubahan && !disimpan)}
+                        onPress={simpan}
+                    />
+                </View>
+            )}
         </KeyboardAvoidingView>
     );
 }

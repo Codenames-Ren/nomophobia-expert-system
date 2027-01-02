@@ -34,7 +34,7 @@ export interface BobotCf {
 }
 
 export interface BobotPakar extends BobotCf {
-    item: Pick<Item, "id_dimensi" | "teks_indonesia">;
+    item: Pick<Item, "id_dimensi" | "teks_indonesia"> & { dimensi: Pick<Dimensi, "nama_dimensi"> };
 }
 
 export interface DetailRuleSugeno {
