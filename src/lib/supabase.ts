@@ -43,7 +43,7 @@ function fetchTangguh(input: RequestInfo | URL, init?: RequestInit): Promise<Res
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     global: { fetch: fetchTangguh },
     auth: {
-        storage: localStorage,
+        storage: typeof localStorage !== "undefined" ? localStorage : undefined,
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: false,
